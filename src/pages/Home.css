@@ -1,373 +1,824 @@
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700;800&family=Poppins:wght@400;500;600;700&display=swap');
 
 /* =====================================
-   CONFIGURAÇÃO GERAL
+   IDENTIDADE VISUAL
 ===================================== */
 
 .rifa-page {
+  --fundo: #fdf7f4;
+  --branco: #ffffff;
+  --rose: #e8c8bd;
+  --rosa: #ad6579;
+  --bordo: #733c50;
+  --bordo-escuro: #542738;
+  --texto: #392a30;
+  --texto-secundario: #79666d;
+  --borda: #eadbd7;
+  --verde: #347653;
+  --vermelho: #b34d60;
+
   min-height: 100vh;
-  background: #0b0b0b;
-  color: #fff;
+  background: var(--fundo);
+  color: var(--texto);
+  font-family: "Poppins", Arial, sans-serif;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+.rifa-page *,
+.rifa-page *::before,
+.rifa-page *::after {
+  box-sizing: border-box;
+}
+
+.rifa-page button,
+.rifa-page input {
+  font-family: inherit;
+}
+
+.rifa-page h1,
+.rifa-page h2,
+.rifa-page h3 {
+  font-family: "Playfair Display", Georgia, serif;
+}
+
+.rifa-page a,
+.rifa-page button {
+  -webkit-tap-highlight-color: transparent;
+}
+
+.rifa-page ::selection {
+  background: var(--rose);
+  color: var(--bordo);
 }
 
 /* =====================================
    CABEÇALHO
 ===================================== */
 
-.rifa-header {
-  height: 75px;
-  padding: 0 7%;
+.rifa-page .rifa-header {
+  min-height: 90px;
+  padding: 18px 7%;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  border-bottom: 1px solid #302719;
+  gap: 20px;
+  background: var(--branco);
+  border-bottom: 1px solid var(--borda);
 }
 
-.brand {
-  font-size: 25px;
-  font-weight: 900;
+.rifa-page .brand {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--bordo);
+  letter-spacing: -1px;
+}
+
+.rifa-page .brand span {
+  color: var(--rosa);
+  font-family: "Poppins", sans-serif;
+  font-size: 11px;
+  font-weight: 500;
   letter-spacing: 2px;
+  margin-top: 6px;
+  text-transform: uppercase;
 }
 
-.brand span,
-.rifa-header a {
-  color: #d5b66b;
-}
-
-.brand span {
-  font-size: 12px;
-}
-
-.rifa-header a {
+.rifa-page .rifa-header a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 13px 22px;
+  border: 1px solid var(--bordo);
+  border-radius: 50px;
+  color: var(--bordo);
   text-decoration: none;
-  font-size: 12px;
-  letter-spacing: 1px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .5px;
+  transition: .25s ease;
+}
+
+.rifa-page .rifa-header a:hover {
+  background: var(--bordo);
+  color: var(--branco);
 }
 
 /* =====================================
    BANNER PRINCIPAL
 ===================================== */
 
-.hero {
-  padding: 35px 7%;
+.rifa-page .hero {
+  width: 100%;
+  max-width: 1450px;
+  margin: 0 auto;
+  padding: 40px 7%;
 }
 
-.hero-image {
+.rifa-page .hero-image {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+
   width: 100%;
-  height: auto;
-  min-height: 0;
-  aspect-ratio: 16 / 9;
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  aspect-ratio: auto !important;
+
   position: relative;
   overflow: hidden;
-  border-radius: 14px;
-  background: #111;
-}
 
-.hero-image img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  object-position: center center;
-  background: #111;
-}
+  border-radius: 28px;
+  border: 1px solid var(--borda);
 
-.hero-overlay {
-  position: absolute;
-  inset: 0;
   background: linear-gradient(
-    90deg,
-    #000000e8,
-    #00000070,
-    transparent
+    135deg,
+    #fdf7f4 0%,
+    #f4e3de 50%,
+    #e8c8bd 100%
   );
+
+  box-shadow: 0 18px 50px rgba(115, 60, 80, .08);
 }
 
-.hero-content {
-  position: absolute;
-  top: 50%;
-  left: 8%;
-  transform: translateY(-50%);
-  max-width: 520px;
+.rifa-page .hero-image::before,
+.rifa-page .hero-image::after {
+  display: none;
 }
 
-.eyebrow {
-  color: #d5b66b;
-  font-size: 12px;
-  letter-spacing: 3px;
-  font-weight: bold;
+/* FOTO PRINCIPAL */
+
+.rifa-page .hero-image img {
+  grid-column: 2;
+  grid-row: 1;
+
+  position: relative !important;
+  inset: auto !important;
+
+  display: block;
+
+  width: 100%;
+  height: auto !important;
+  max-width: 100%;
+  max-height: 650px;
+
+  object-fit: contain !important;
+  object-position: center;
+
+  padding: 22px;
+  border-radius: 38px;
+
+  background: transparent;
+
+  filter: none !important;
+  opacity: 1 !important;
+  transform: none !important;
 }
 
-.hero h1 {
-  font-size: clamp(42px, 7vw, 76px);
-  line-height: .95;
-  margin: 20px 0;
+.rifa-page .hero-overlay {
+  display: none !important;
 }
 
-.hero h1 span {
-  color: #d5b66b;
+/* TEXTO PRINCIPAL */
+
+.rifa-page .hero-content {
+  grid-column: 1;
+  grid-row: 1;
+
+  position: relative !important;
+
+  top: auto !important;
+  left: auto !important;
+  right: auto !important;
+  bottom: auto !important;
+
+  transform: none !important;
+
+  width: 100%;
+  min-width: 0;
+  max-width: none !important;
+
+  text-align: left !important;
+  padding: 55px 40px !important;
+
+  z-index: 2;
 }
 
-.hero-content p {
-  color: #ddd;
-  margin-bottom: 30px;
-  font-size: 17px;
+.rifa-page .eyebrow {
+  display: inline-block;
+  color: var(--bordo);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 2.5px;
+  line-height: 1.7;
+}
+
+.rifa-page .hero-content .eyebrow {
+  background: rgba(255, 255, 255, .75);
+  padding: 10px 16px;
+  border: 1px solid rgba(115, 60, 80, .08);
+  border-radius: 50px;
+}
+
+.rifa-page .hero h1 {
+  font-family: "Playfair Display", Georgia, serif;
+
+  font-size: clamp(34px, 4.2vw, 65px) !important;
+  font-weight: 600;
+  line-height: 1.13 !important;
+
+  letter-spacing: -1.8px;
+  color: var(--bordo-escuro);
+
+  margin: 24px 0;
+}
+
+.rifa-page .hero h1 span {
+  color: var(--rosa);
+  font-style: italic;
+}
+
+.rifa-page .hero-content p {
+  max-width: 480px !important;
+  margin: 20px 0 30px !important;
+
+  color: var(--texto-secundario);
+  font-size: 15px;
+  line-height: 1.9;
 }
 
 /* =====================================
-   BOTÕES
+   BOTÕES PRINCIPAIS
 ===================================== */
 
-.gold-button {
-  display: inline-block;
-  border: none;
-  border-radius: 5px;
-  padding: 16px 24px;
-  background: linear-gradient(135deg, #e5cc83, #b28b3d);
-  color: #17130a;
-  font-weight: bold;
+.rifa-page .gold-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+
+  min-height: 52px;
+  padding: 16px 26px;
+
+  border: 1px solid transparent;
+  border-radius: 50px;
+
+  background: var(--bordo);
+  color: var(--branco);
+
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: .6px;
+  line-height: 1.5;
+
   cursor: pointer;
   text-decoration: none;
-  transition: .25s ease;
+
+  transition:
+    background .2s ease,
+    transform .2s ease,
+    box-shadow .2s ease;
 }
 
-.gold-button:hover:not(:disabled) {
+.rifa-page .gold-button:hover:not(:disabled) {
+  background: var(--bordo-escuro);
   transform: translateY(-2px);
-  box-shadow: 0 7px 18px rgba(213, 182, 107, .2);
+  box-shadow: 0 8px 22px rgba(115, 60, 80, .2);
 }
 
-.gold-button:disabled {
+.rifa-page .gold-button:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.rifa-page .gold-button:disabled {
   opacity: .4;
   cursor: not-allowed;
+  transform: none;
+}
+
+.rifa-page .gold-button:focus-visible {
+  outline: 2px solid var(--rosa);
+  outline-offset: 4px;
 }
 
 /* =====================================
-   CAMPANHA DE SOLIDARIEDADE
+   CAMPANHA BENEFICENTE
 ===================================== */
 
-.solidarity-section {
+.rifa-page .solidarity-section {
   position: relative;
   overflow: hidden;
+
   margin: 0 7% 35px;
-  padding: 42px 45px;
-  text-align: left;
+  padding: 48px 45px;
 
-  background:
-    radial-gradient(
-      ellipse at top right,
-      rgba(213, 182, 107, .10),
-      transparent 55%
-    ),
-    linear-gradient(135deg, #171717 0%, #101010 100%);
+  text-align: center;
 
-  border: 1px solid rgba(213, 182, 107, .25);
-  border-radius: 14px;
-  box-shadow: 0 12px 35px rgba(0, 0, 0, .22);
+  background: var(--branco);
+  border: 1px solid var(--borda);
+  border-radius: 25px;
+
+  box-shadow: 0 12px 40px rgba(115, 60, 80, .045);
 }
 
-.solidarity-section::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 4px;
-  height: 100%;
-  background: linear-gradient(
-    180deg,
-    #e5cc83,
-    #a98239
-  );
+.rifa-page .solidarity-section::before {
+  content: "♡";
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 65px;
+  height: 65px;
+
+  margin: 0 auto 22px;
+
+  border-radius: 50%;
+  background: #f7e7e9;
+  color: var(--bordo);
+
+  font-family: Arial, sans-serif;
+  font-size: 40px;
+  line-height: 1;
 }
 
-.solidarity-section .eyebrow {
-  display: inline-block;
-  color: #d5b66b;
-  font-size: 11px;
-  font-weight: 700;
+.rifa-page .solidarity-section .eyebrow {
+  color: var(--rosa);
+  font-size: 10px;
   letter-spacing: 2px;
 }
 
-.solidarity-section h2 {
-  max-width: 700px;
-  margin: 20px 0 12px;
-  color: #fff;
-  font-size: clamp(25px, 3.5vw, 38px);
-  line-height: 1.2;
-  font-weight: 700;
+.rifa-page .solidarity-section h2 {
+  max-width: 800px;
+  margin: 16px auto 20px;
+
+  color: var(--bordo);
+
+  font-size: clamp(28px, 3.6vw, 44px);
+  line-height: 1.25;
+  font-weight: 600;
   letter-spacing: -.8px;
 }
 
-.solidarity-section .solidarity-name {
+.rifa-page .solidarity-section .solidarity-name {
   display: block;
-  margin-bottom: 18px;
-  color: #dfc477;
-  font-size: 17px;
-  font-weight: 700;
-  letter-spacing: .3px;
-}
-
-.solidarity-section p {
-  max-width: 780px;
-  margin: 0;
-  color: #c5c5c5;
-  font-size: 15px;
-  line-height: 1.9;
-  font-weight: 400;
-}
-
-.solidarity-section p strong {
-  color: #fff;
+  color: var(--bordo);
+  font-size: 18px;
   font-weight: 600;
+  margin-bottom: 18px;
 }
 
-.solidarity-message {
+.rifa-page .solidarity-section p {
+  max-width: 760px;
+  margin: 0 auto;
+
+  color: var(--texto-secundario);
+
+  font-size: 15px;
+  line-height: 2;
+}
+
+.rifa-page .solidarity-section p strong {
+  color: var(--bordo);
+  font-weight: 700;
+}
+
+.rifa-page .solidarity-message {
   display: flex;
   align-items: center;
+  justify-content: center;
+
   gap: 10px;
-  margin-top: 25px;
-  padding-top: 20px;
-  border-top: 1px solid rgba(213, 182, 107, .2);
-  color: #dfc477;
+
+  margin: 28px auto 0;
+  padding: 20px;
+
+  max-width: 760px;
+
+  background: #fbf0ef;
+  border-radius: 14px;
+
+  color: var(--bordo);
+
   font-size: 13px;
-  font-weight: 600;
-  letter-spacing: .3px;
+  font-weight: 500;
+  line-height: 1.7;
 }
 
 /* =====================================
-   INFORMAÇÕES DO PRÊMIO
+   INFORMAÇÕES DA PREMIAÇÃO
 ===================================== */
 
-.prize-info {
-  margin: 0 7%;
-  padding: 28px;
+.rifa-page .prize-info {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 20px;
-  background: #151515;
-  border: 1px solid #302a1d;
-  border-radius: 10px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+
+  gap: 15px;
+
+  margin: 0 7%;
+  padding: 0;
+
+  border: none;
+  background: transparent;
 }
 
-.prize-info div,
-.selection-summary div {
+.rifa-page .prize-info > div {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  justify-content: center;
+  align-items: center;
+
+  gap: 12px;
+
+  min-width: 0;
+  min-height: 155px;
+
+  padding: 25px 18px;
+
+  background: var(--branco);
+  border: 1px solid var(--borda);
+  border-radius: 20px;
+
+  text-align: center;
+
+  box-shadow: 0 8px 25px rgba(115, 60, 80, .035);
 }
 
-.prize-info span,
-.selection-summary span {
-  color: #aaa;
-  font-size: 11px;
-  letter-spacing: 1px;
+.rifa-page .prize-info > div::before {
+  display: block;
+  color: var(--rosa);
+  font-size: 26px;
+  line-height: 1;
 }
 
-.prize-info strong,
-.selection-summary strong {
-  color: #dfc477;
+.rifa-page .prize-info > div:nth-child(1)::before {
+  content: "✧";
+}
+
+.rifa-page .prize-info > div:nth-child(2)::before {
+  content: "♡";
+}
+
+.rifa-page .prize-info > div:nth-child(3)::before {
+  content: "R$";
+  font-family: "Playfair Display", Georgia, serif;
   font-size: 22px;
+}
+
+.rifa-page .prize-info > div:nth-child(4)::before {
+  content: "◷";
+}
+
+.rifa-page .prize-info span,
+.rifa-page .selection-summary span {
+  color: var(--texto-secundario);
+
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 1px;
+  line-height: 1.6;
+}
+
+.rifa-page .prize-info strong {
+  color: var(--bordo);
+
+  font-size: clamp(15px, 1.5vw, 20px);
+  font-weight: 600;
+  line-height: 1.5;
+
+  overflow-wrap: anywhere;
 }
 
 /* =====================================
    SEÇÃO DOS NÚMEROS
 ===================================== */
 
-.numbers-section {
-  padding: 85px 7%;
+.rifa-page .numbers-section {
+  max-width: 1250px;
+
+  margin: 0 auto;
+  padding: 90px 7%;
+
   text-align: center;
+  scroll-margin-top: 25px;
 }
 
-.numbers-section h2 {
-  font-size: 34px;
-  margin: 14px 0;
+.rifa-page .numbers-section h2 {
+  font-size: clamp(30px, 4vw, 45px);
+  font-weight: 600;
+
+  color: var(--bordo);
+
+  line-height: 1.25;
+  letter-spacing: -1px;
+
+  margin: 15px 0;
 }
 
-.numbers-section > p {
-  color: #aaa;
-}
+.rifa-page .numbers-section > p {
+  color: var(--texto-secundario);
 
-/* Legenda */
+  font-size: 14px;
+  line-height: 1.8;
 
-.legend {
-  display: flex;
-  justify-content: center;
-  gap: 25px;
-  flex-wrap: wrap;
-  margin: 30px 0;
-  color: #bbb;
-  font-size: 12px;
-}
-
-.legend span {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-}
-
-.legend i {
-  width: 12px;
-  height: 12px;
-  border-radius: 3px;
-}
-
-.available {
-  background: #292929;
-}
-
-.selected {
-  background: #d5b66b;
-}
-
-.unavailable {
-  background: #b32626;
+  margin: 12px auto 20px;
 }
 
 /* =====================================
-   QUADRADOS DOS NÚMEROS
+   INDICADORES DE DISPONIBILIDADE
 ===================================== */
 
-.numbers-grid {
+.rifa-page #numeros > div[style*="grid-template-columns"] {
+  gap: 14px !important;
+  margin: 30px auto !important;
+}
+
+.rifa-page #numeros > div[style*="grid-template-columns"] > div {
+  background: var(--branco) !important;
+
+  border: 1px solid var(--borda) !important;
+  border-radius: 18px !important;
+
+  padding: 22px 8px !important;
+
+  box-shadow: 0 6px 20px rgba(115, 60, 80, .035);
+}
+
+.rifa-page #numeros > div[style*="grid-template-columns"] > div > span {
+  color: var(--texto-secundario) !important;
+
+  font-size: 10px !important;
+  letter-spacing: .6px;
+  font-weight: 500;
+}
+
+.rifa-page #numeros > div[style*="grid-template-columns"] > div > strong {
+  font-size: 30px !important;
+  font-weight: 600;
+}
+
+.rifa-page #numeros > div[style*="grid-template-columns"] > div:nth-child(1) > strong {
+  color: var(--verde) !important;
+}
+
+.rifa-page #numeros > div[style*="grid-template-columns"] > div:nth-child(2) > strong {
+  color: #a16c2d !important;
+}
+
+.rifa-page #numeros > div[style*="grid-template-columns"] > div:nth-child(3) > strong {
+  color: var(--vermelho) !important;
+}
+
+/* =====================================
+   SINCRONIZAÇÃO AUTOMÁTICA
+===================================== */
+
+.rifa-page #numeros > div[style*="color: rgb(52, 118, 83)"] {
+  color: var(--verde) !important;
+  font-size: 11px !important;
+  font-weight: 500;
+}
+
+.rifa-page #numeros > div[style*="color: rgb(52, 118, 83)"] > span:first-child {
+  background: var(--verde) !important;
+}
+
+/* =====================================
+   LEGENDA DOS NÚMEROS
+===================================== */
+
+.rifa-page .legend {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 25px;
+  flex-wrap: wrap;
+
+  margin: 30px auto;
+
+  color: var(--texto-secundario);
+  font-size: 12px;
+}
+
+.rifa-page .legend span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.rifa-page .legend i {
+  width: 17px;
+  height: 17px;
+
+  border-radius: 5px;
+  flex-shrink: 0;
+}
+
+.rifa-page .legend .available {
+  background: var(--branco);
+  border: 1px solid #d9c3ca;
+}
+
+.rifa-page .legend .selected {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  background: var(--bordo-escuro);
+  color: #ffffff;
+
+  border: 2px solid var(--bordo-escuro);
+  box-shadow: 0 0 0 2px #dba8b8;
+
+  font-size: 10px;
+  font-weight: 700;
+  font-style: normal;
+}
+
+.rifa-page .legend .unavailable {
+  background: #e6c7ce;
+  border: 1px solid #cf9aa6;
+}
+
+/* =====================================
+   GRADE DOS 200 NÚMEROS
+===================================== */
+
+.rifa-page .numbers-grid {
   display: grid;
   grid-template-columns: repeat(10, minmax(0, 1fr));
-  gap: 9px;
+
+  gap: 10px;
+
   max-width: 900px;
-  margin: auto;
+  margin: 25px auto 0;
 }
 
-.number {
-  min-height: 43px;
-  border: 1px solid #393939;
-  border-radius: 5px;
-  background: #191919;
-  color: #eee;
+/* NÚMEROS DISPONÍVEIS */
+
+.rifa-page .number {
+  position: relative;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 100%;
+  min-width: 0;
+  min-height: 55px;
+
+  padding: 10px 4px;
+
+  background: var(--branco);
+  color: var(--bordo);
+
+  border: 2px solid #e5d2d8;
+  border-radius: 12px;
+
+  font-family: "Poppins", sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+
   cursor: pointer;
-  transition: .2s ease;
+  touch-action: manipulation;
+
+  transition:
+    background .18s ease,
+    color .18s ease,
+    border-color .18s ease,
+    box-shadow .18s ease,
+    transform .18s ease;
 }
 
-.number:hover {
-  border-color: #d5b66b;
+.rifa-page .number:hover:not(:disabled) {
+  border-color: var(--rosa);
+  background: #f6e6e9;
+  transform: translateY(-2px);
 }
 
-.number-selected {
-  background: #d5b66b;
-  color: #17130a;
-  font-weight: bold;
+.rifa-page .number:focus-visible {
+  outline: 3px solid var(--rosa);
+  outline-offset: 3px;
 }
 
-/* Números vendidos ou reservados */
+.rifa-page .number:disabled {
+  cursor: not-allowed;
+}
 
-.number.number-unavailable {
-  background: #b32626 !important;
-  color: #fff !important;
-  border: 2px solid #ff4545 !important;
+.rifa-page .number:disabled:not(.number-unavailable) {
+  opacity: .5;
+}
+
+/* =====================================
+   NÚMEROS AINDA NÃO CARREGADOS
+===================================== */
+
+.rifa-page .number[style] {
+  background: #f0e9e7 !important;
+  color: #9c8d91 !important;
+
+  border: 2px solid var(--borda) !important;
+
+  box-shadow: none !important;
+  transform: none !important;
+}
+
+/* =====================================
+   NÚMEROS SELECIONADOS
+   DESTAQUE REFORÇADO
+===================================== */
+
+.rifa-page .number.number-selected {
+  background: #542738 !important;
+  color: #ffffff !important;
+
+  border: 2px solid #542738 !important;
+
+  font-size: 15px;
+  font-weight: 800;
+
+  padding-top: 15px;
+
+  box-shadow:
+    0 0 0 2px #dba8b8,
+    0 5px 15px rgba(84, 39, 56, .28);
+
+  transform: scale(1.04);
+  z-index: 1;
+}
+
+.rifa-page .number.number-selected:hover:not(:disabled) {
+  background: #733c50 !important;
+  color: #ffffff !important;
+
+  border-color: #542738 !important;
+
+  transform: scale(1.04);
+
+  box-shadow:
+    0 0 0 2px #dba8b8,
+    0 5px 15px rgba(84, 39, 56, .3);
+}
+
+/* SÍMBOLO DE CONFIRMAÇÃO */
+
+.rifa-page .number-check {
+  position: absolute;
+
+  top: 3px;
+  right: 4px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 15px;
+  height: 15px;
+
+  background: #ffffff;
+  color: #542738;
+
+  border-radius: 50%;
+
+  font-family: Arial, sans-serif;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1;
+
+  pointer-events: none;
+}
+
+/* =====================================
+   NÚMEROS INDISPONÍVEIS
+===================================== */
+
+.rifa-page .number.number-unavailable {
+  background: #e6c7ce !important;
+  color: #875362 !important;
+
+  border: 2px solid #dfb6c0 !important;
+
   opacity: 1 !important;
   cursor: not-allowed !important;
+
   text-decoration: line-through;
-  font-weight: bold;
-  box-shadow: 0 0 8px rgba(255, 0, 0, .35);
+
+  font-weight: 500;
+
+  box-shadow: none !important;
+  transform: none !important;
 }
 
-.number.number-unavailable:hover {
-  background: #b32626 !important;
+.rifa-page .number.number-unavailable:hover {
+  background: #e6c7ce !important;
   transform: none !important;
 }
 
@@ -375,35 +826,360 @@
    RESUMO DA SELEÇÃO
 ===================================== */
 
-.selection-summary {
-  max-width: 900px;
-  margin: 35px auto 0;
-  padding: 22px;
-  background: #151515;
-  border: 1px solid #302a1d;
-  border-radius: 10px;
+.rifa-page .selection-summary {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 20px;
+
+  gap: 25px;
+
+  max-width: 900px;
+
+  margin: 35px auto 0;
+  padding: 26px;
+
+  background: var(--branco);
+  border: 1px solid var(--borda);
+  border-radius: 20px;
+
   text-align: left;
+
+  box-shadow: 0 10px 35px rgba(115, 60, 80, .06);
+}
+
+.rifa-page .selection-summary > div {
+  display: flex;
+  flex-direction: column;
+
+  gap: 8px;
+
+  min-width: 0;
+}
+
+.rifa-page .selection-summary > div:first-child {
+  flex: 1;
+}
+
+.rifa-page .selection-summary strong {
+  color: var(--bordo);
+
+  font-size: 25px;
+  font-weight: 600;
+  line-height: 1.5;
+
+  overflow-wrap: anywhere;
+}
+
+.rifa-page .selection-summary .gold-button {
+  flex-shrink: 0;
+}
+
+/* LISTA DOS NÚMEROS SELECIONADOS */
+
+.rifa-page .selection-summary .selected-list {
+  display: block;
+
+  max-width: 100%;
+
+  padding: 8px 12px;
+  margin-top: 3px;
+
+  background: #f9edef;
+
+  border: 1px solid #ead2d9;
+  border-radius: 9px;
+
+  color: var(--bordo) !important;
+
+  font-size: 13px !important;
+  font-weight: 600;
+
+  line-height: 1.8;
+  letter-spacing: .3px;
+
+  overflow-wrap: anywhere;
+}
+
+.rifa-page .selected-list:empty {
+  display: none;
+}
+
+/* =====================================
+   ALERTAS E ERROS
+===================================== */
+
+.rifa-page div[role="alert"] {
+  background: #fff0f1 !important;
+  border: 1px solid #e4b7c0 !important;
+  border-radius: 16px !important;
+}
+
+.rifa-page div[role="alert"] p {
+  color: #9b3f50 !important;
+}
+
+.rifa-page p[role="alert"] {
+  color: #a1374c !important;
+  font-size: 13px !important;
+  line-height: 1.7;
+}
+
+/* =====================================
+   CADASTRO DO PARTICIPANTE
+===================================== */
+
+.rifa-page #cadastro {
+  padding-top: 45px;
+  border-top: 1px solid var(--borda);
+}
+
+.rifa-page #cadastro form {
+  min-width: 0;
+
+  background: var(--branco) !important;
+
+  border: 1px solid var(--borda) !important;
+  border-radius: 22px !important;
+
+  padding: 30px !important;
+
+  box-shadow: 0 10px 35px rgba(115, 60, 80, .05);
+}
+
+.rifa-page #cadastro form h3 {
+  font-family: "Playfair Display", Georgia, serif;
+
+  font-size: 28px;
+  color: var(--bordo);
+  font-weight: 600;
+}
+
+.rifa-page #cadastro label {
+  display: block;
+
+  color: var(--texto);
+
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.7;
+}
+
+.rifa-page #cadastro input {
+  display: block;
+
+  width: 100%;
+  min-width: 0;
+  min-height: 52px;
+
+  padding: 14px 16px !important;
+  margin-top: 9px !important;
+
+  background: #fdf9f8 !important;
+  color: var(--texto) !important;
+
+  border: 1px solid var(--borda) !important;
+  border-radius: 12px !important;
+
+  font-family: "Poppins", sans-serif;
+  font-size: 14px !important;
+
+  outline: none;
+  transition: .2s ease;
+}
+
+.rifa-page #cadastro input:focus {
+  border-color: var(--rosa) !important;
+  box-shadow: 0 0 0 4px rgba(173, 101, 121, .09);
+}
+
+.rifa-page #cadastro input::placeholder {
+  color: #a8949c;
+  font-size: 13px;
+}
+
+.rifa-page #cadastro input:disabled {
+  opacity: .6;
+}
+
+.rifa-page #cadastro input[readonly] {
+  cursor: default;
+
+  background: #f8efed !important;
+  color: var(--bordo) !important;
+
+  font-weight: 500;
+}
+
+.rifa-page #cadastro .gold-button {
+  width: 100%;
+}
+
+.rifa-page #cadastro form button[type="button"] {
+  background: transparent;
+  color: var(--bordo);
+  border: 1px solid var(--rosa);
+}
+
+.rifa-page #cadastro form button[type="button"]:hover:not(:disabled) {
+  background: #f8e8ec;
+  box-shadow: none;
+}
+
+/* =====================================
+   CARTÃO PIX
+===================================== */
+
+.rifa-page #cadastro > div[style*="grid-template-columns"] > div {
+  min-width: 0;
+
+  background: var(--branco) !important;
+
+  border: 1px solid var(--borda) !important;
+  border-radius: 22px !important;
+
+  padding: 30px !important;
+
+  box-shadow: 0 10px 35px rgba(115, 60, 80, .05);
+}
+
+.rifa-page #cadastro > div[style*="grid-template-columns"] > div h3 {
+  color: var(--bordo);
+  font-size: 28px;
+  font-weight: 600;
+}
+
+.rifa-page #cadastro > div[style*="grid-template-columns"] > div p {
+  color: var(--texto-secundario);
+  line-height: 1.8;
+}
+
+.rifa-page #cadastro p[role="status"] {
+  color: var(--verde) !important;
+  font-weight: 500;
 }
 
 /* =====================================
    RODAPÉ
 ===================================== */
 
-.rifa-footer {
-  padding: 35px;
+.rifa-page .rifa-footer {
+  position: relative;
+
+  padding: 55px 20px;
+
+  background: var(--bordo-escuro);
+  border-top: none;
+
+  color: #ead4dc;
+
   text-align: center;
-  border-top: 1px solid #29251b;
-  color: #888;
   font-size: 12px;
 }
 
-.rifa-footer strong {
-  color: #d5b66b;
-  letter-spacing: 2px;
+.rifa-page .rifa-footer::before {
+  content: "♡";
+
+  display: block;
+
+  color: #e8c8bd;
+
+  font-size: 38px;
+  line-height: 1;
+
+  margin-bottom: 18px;
+}
+
+.rifa-page .rifa-footer strong {
+  color: #ffffff;
+
+  font-family: "Playfair Display", Georgia, serif;
+
+  font-size: 26px;
+  font-weight: 500;
+  letter-spacing: -.3px;
+}
+
+.rifa-page .rifa-footer p {
+  max-width: 550px;
+
+  margin: 15px auto 0;
+
+  color: #ead4dc !important;
+
+  font-size: 12px;
+  line-height: 1.9;
+}
+
+/* =====================================
+   ACESSO ADMINISTRATIVO
+===================================== */
+
+.rifa-page .admin-access {
+  display: inline-block;
+
+  margin-top: 25px;
+  padding: 9px 18px;
+
+  border: 1px solid rgba(255, 255, 255, .2);
+  border-radius: 30px;
+
+  color: #ead4dc;
+
+  font-size: 10px;
+  font-weight: 400;
+  text-decoration: none;
+  letter-spacing: .5px;
+
+  transition: .25s ease;
+}
+
+.rifa-page .admin-access:hover {
+  background: rgba(255, 255, 255, .1);
+  color: #ffffff;
+}
+
+/* =====================================
+   RESPONSIVIDADE - TABLETS
+===================================== */
+
+@media (max-width: 1024px) {
+
+  .rifa-page .hero {
+    padding: 30px 5%;
+  }
+
+  .rifa-page .hero-content {
+    padding: 35px 25px !important;
+  }
+
+  .rifa-page .hero h1 {
+    font-size: clamp(30px, 4.5vw, 48px) !important;
+  }
+
+  .rifa-page .hero-image img {
+    padding: 15px;
+  }
+
+  .rifa-page .solidarity-section {
+    margin-left: 5%;
+    margin-right: 5%;
+  }
+
+  .rifa-page .prize-info {
+    margin-left: 5%;
+    margin-right: 5%;
+
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .rifa-page .numbers-section {
+    padding: 65px 5%;
+  }
+
+  .rifa-page .numbers-grid {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+  }
+
 }
 
 /* =====================================
@@ -412,106 +1188,427 @@
 
 @media (max-width: 650px) {
 
-  .rifa-header {
-    padding: 0 5%;
+  /* CABEÇALHO */
+
+  .rifa-page .rifa-header {
+    min-height: 78px;
+
+    padding: 15px 5%;
+    gap: 10px;
   }
 
-  .hero {
-    padding: 18px 5%;
+  .rifa-page .brand {
+    font-size: 25px;
   }
 
-  .hero-image {
-    height: 430px;
+  .rifa-page .brand span {
+    font-size: 8px;
+    letter-spacing: 1px;
   }
 
-  .hero-overlay {
-    background: linear-gradient(
-      0deg,
-      #000000ed,
-      #00000035
-    );
+  .rifa-page .rifa-header a {
+    padding: 10px 13px;
+
+    font-size: 9px;
+    letter-spacing: 0;
   }
 
-  .hero-content {
-    left: 7%;
-    right: 5%;
-    top: auto;
-    bottom: 35px;
-    transform: none;
+  /* BANNER PRINCIPAL */
+
+  .rifa-page .hero {
+    padding: 20px 4%;
   }
 
-  .solidarity-section {
-    margin: 0 5% 25px;
-    padding: 30px 23px;
-    border-radius: 11px;
+  .rifa-page .hero-image {
+    display: flex;
+    flex-direction: column;
+
+    width: 100%;
+
+    height: auto !important;
+    min-height: 0 !important;
+
+    border-radius: 22px;
   }
 
-  .solidarity-section h2 {
-    margin-top: 17px;
-    font-size: 27px;
+  .rifa-page .hero-image img {
+    order: 0;
+
+    display: block;
+
+    width: 100%;
+    height: auto !important;
+    max-height: none;
+
+    padding: 12px;
+
+    border-radius: 24px;
+
+    object-fit: contain !important;
+  }
+
+  .rifa-page .hero-content {
+    order: 1;
+
+    width: 100%;
+
+    padding: 25px 20px 30px !important;
+
+    text-align: center !important;
+  }
+
+  .rifa-page .hero-content .eyebrow {
+    font-size: 9px;
+    letter-spacing: 1.6px;
+  }
+
+  .rifa-page .hero h1 {
+    font-size: clamp(30px, 8vw, 43px) !important;
+    line-height: 1.15 !important;
+
+    margin: 18px 0;
+
+    letter-spacing: -.9px;
+  }
+
+  .rifa-page .hero-content p {
+    font-size: 13px;
+    line-height: 1.85;
+
+    margin: 18px auto 24px !important;
+  }
+
+  .rifa-page .hero-content .gold-button {
+    width: 100%;
+
+    font-size: 11px;
+
+    padding: 15px 12px;
+  }
+
+  /* CAMPANHA BENEFICENTE */
+
+  .rifa-page .solidarity-section {
+    margin: 0 4% 25px;
+
+    padding: 30px 22px;
+
+    border-radius: 22px;
+  }
+
+  .rifa-page .solidarity-section::before {
+    width: 55px;
+    height: 55px;
+
+    font-size: 34px;
+  }
+
+  .rifa-page .solidarity-section .eyebrow {
+    font-size: 9px;
+    letter-spacing: 1.5px;
+  }
+
+  .rifa-page .solidarity-section h2 {
+    font-size: 28px;
     line-height: 1.25;
   }
 
-  .solidarity-section .solidarity-name {
-    font-size: 16px;
-    margin-bottom: 14px;
+  .rifa-page .solidarity-section p {
+    font-size: 13px;
+    line-height: 1.9;
   }
 
-  .solidarity-section p {
-    font-size: 14px;
-    line-height: 1.8;
-  }
-
-  .solidarity-message {
+  .rifa-page .solidarity-message {
     margin-top: 20px;
-    padding-top: 17px;
-    font-size: 12px;
-    line-height: 1.6;
+    padding: 16px 12px;
+
+    font-size: 11px;
   }
 
-  .prize-info {
-    margin: 0 5%;
+  /* INFORMAÇÕES DA PREMIAÇÃO */
+
+  .rifa-page .prize-info {
+    margin: 0 4%;
+
+    gap: 10px;
+
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .rifa-page .prize-info > div {
+    min-height: 140px;
+
+    padding: 18px 10px;
+
+    border-radius: 16px;
+  }
+
+  .rifa-page .prize-info span {
+    font-size: 9px;
+    letter-spacing: .5px;
+  }
+
+  .rifa-page .prize-info strong {
+    font-size: 14px;
+  }
+
+  /* SEÇÃO DOS NÚMEROS */
+
+  .rifa-page .numbers-section {
+    padding: 55px 4%;
+  }
+
+  .rifa-page .numbers-section h2 {
+    font-size: 32px;
+  }
+
+  .rifa-page .numbers-section .eyebrow {
+    font-size: 9px;
+    letter-spacing: 1.6px;
+  }
+
+  .rifa-page .numbers-section > p {
+    font-size: 12px;
+  }
+
+  /* INDICADORES */
+
+  .rifa-page #numeros > div[style*="grid-template-columns"] {
+    gap: 7px !important;
+  }
+
+  .rifa-page #numeros > div[style*="grid-template-columns"] > div {
+    padding: 17px 5px !important;
+
+    border-radius: 13px !important;
+  }
+
+  .rifa-page #numeros > div[style*="grid-template-columns"] > div > span {
+    font-size: 8px !important;
+    letter-spacing: 0;
+  }
+
+  .rifa-page #numeros > div[style*="grid-template-columns"] > div > strong {
+    font-size: 25px !important;
+  }
+
+  /* LEGENDA */
+
+  .rifa-page .legend {
+    gap: 14px;
+
+    margin: 22px auto;
+
+    font-size: 10px;
+  }
+
+  .rifa-page .legend i {
+    width: 14px;
+    height: 14px;
+  }
+
+  /* GRADE DOS NÚMEROS */
+
+  .rifa-page .numbers-grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+
+    gap: 8px;
+  }
+
+  .rifa-page .number {
+    min-height: 51px;
+
+    border-radius: 10px;
+
+    font-size: 13px;
+  }
+
+  .rifa-page .number.number-selected {
+    font-size: 14px;
+    font-weight: 800;
+
+    padding-top: 15px;
+
+    transform: scale(1.02);
+
+    box-shadow:
+      0 0 0 2px #dba8b8,
+      0 4px 10px rgba(84, 39, 56, .22);
+  }
+
+  .rifa-page .number.number-selected:hover:not(:disabled) {
+    transform: scale(1.02);
+  }
+
+  .rifa-page .number-check {
+    top: 3px;
+    right: 3px;
+
+    width: 13px;
+    height: 13px;
+
+    font-size: 9px;
+  }
+
+  /* RESUMO DA SELEÇÃO */
+
+  .rifa-page .selection-summary {
+    display: grid;
+
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+
+    gap: 18px;
+
+    padding: 20px;
+    margin-top: 25px;
+
+    border-radius: 18px;
+  }
+
+  .rifa-page .selection-summary strong {
+    font-size: 23px;
+  }
+
+  .rifa-page .selection-summary span {
+    font-size: 9px;
+    letter-spacing: .3px;
+  }
+
+  .rifa-page .selection-summary .selected-list {
+    font-size: 11px !important;
+
+    padding: 7px 8px;
+  }
+
+  .rifa-page .selection-summary .gold-button {
+    grid-column: 1 / -1;
+
+    width: 100%;
+  }
+
+  /* CADASTRO */
+
+  .rifa-page #cadastro {
+    padding-top: 35px;
+  }
+
+  .rifa-page #cadastro .selection-summary {
     grid-template-columns: 1fr;
   }
 
-  .numbers-section {
-    padding: 65px 5%;
+  .rifa-page #cadastro form {
+    padding: 23px !important;
+
+    border-radius: 18px !important;
   }
 
-  .numbers-section h2 {
-    font-size: 27px;
+  .rifa-page #cadastro > div[style*="grid-template-columns"] > div {
+    padding: 23px !important;
+
+    border-radius: 18px !important;
   }
 
-  .numbers-grid {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-    gap: 7px;
+  .rifa-page #cadastro input {
+    font-size: 16px !important;
   }
 
-  .number {
-    min-height: 42px;
+  .rifa-page #cadastro .gold-button {
+    font-size: 11px;
   }
 
-  .selection-summary {
-    flex-direction: column;
-    align-items: stretch;
+  /* RODAPÉ */
+
+  .rifa-page .rifa-footer {
+    padding: 40px 20px;
   }
 
-  .selection-summary .gold-button {
-    text-align: center;
+  .rifa-page .rifa-footer strong {
+    font-size: 23px;
   }
-  /* ACESSO ADMINISTRATIVO */
 
-.admin-access {
-  display: inline-block;
-  margin-top: 15px;
-  color: #777;
-  font-size: 11px;
-  text-decoration: none;
-  letter-spacing: 1px;
-  transition: .3s ease;
 }
 
-.admin-access:hover {
-  color: #d5b66b;
+/* =====================================
+   CELULARES PEQUENOS
+===================================== */
+
+@media (max-width: 360px) {
+
+  .rifa-page .brand {
+    font-size: 21px;
+  }
+
+  .rifa-page .rifa-header a {
+    font-size: 8px;
+
+    padding: 9px 10px;
+  }
+
+  .rifa-page .hero h1 {
+    font-size: 29px !important;
+  }
+
+  .rifa-page .hero-content {
+    padding: 20px 16px 25px !important;
+  }
+
+  .rifa-page .prize-info strong {
+    font-size: 12px;
+  }
+
+  .rifa-page .numbers-grid {
+    gap: 6px;
+  }
+
+  .rifa-page .number {
+    min-height: 46px;
+
+    font-size: 12px;
+  }
+
+  .rifa-page .number.number-selected {
+    font-size: 13px;
+  }
+
+  .rifa-page .number-check {
+    width: 12px;
+    height: 12px;
+
+    font-size: 9px;
+  }
+
+  .rifa-page .legend {
+    gap: 10px;
+
+    font-size: 9px;
+  }
+
 }
+
+/* =====================================
+   ACESSIBILIDADE
+===================================== */
+
+.rifa-page a:focus-visible,
+.rifa-page button:focus-visible {
+  outline: 2px solid var(--rosa);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .rifa-page *,
+  .rifa-page *::before,
+  .rifa-page *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+
+  .rifa-page .number,
+  .rifa-page .number.number-selected,
+  .rifa-page .gold-button {
+    transform: none !important;
+  }
+
 }

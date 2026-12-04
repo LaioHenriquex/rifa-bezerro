@@ -9,14 +9,25 @@ import {
   getFirestore
 } from "firebase-admin/firestore";
 
+// =========================================
+// CONFIGURAÇÕES DA CAMPANHA
+// =========================================
+
 const UID_ADMIN = "aP2oK0J58GWViujxUwIvf6jx0dk1";
+
+const TOTAL_NUMEROS = 200;
+const VALOR_NUMERO = 20;
+const LIMITE_SELECAO = 20;
+
+const CAMPANHA = "micropigmentacao-ayalla-santana";
 
 // =========================================
 // CONEXÃO COM FIREBASE ADMIN
 // =========================================
 
 function obterFirebaseAdmin() {
-  const credencialJSON = process.env.FIREBASE_SERVICE_ACCOUNT_JSON;
+  const credencialJSON =
+    process.env.FIREBASE_SERVICE_ACCOUNT_JSON;
 
   if (!credencialJSON) {
     throw new Error("CREDENCIAL_NAO_CONFIGURADA");
@@ -34,6 +45,7 @@ function obterFirebaseAdmin() {
     credencial = JSON.parse(textoCredencial);
   } catch (erro) {
     console.error("Falha ao interpretar credencial:", erro);
+
     throw new Error("CREDENCIAL_JSON_INVALIDO");
   }
 
@@ -51,6 +63,19 @@ function obterFirebaseAdmin() {
 }
 
 // =========================================
+// VALIDAR NÚMEROS
+// =========================================
+
+function numeroValido(numero: unknown): numero is number {
+  return (
+    typeof numero === "number" &&
+    Number.isInteger(numero) &&
+    numero >= 1 &&
+    numero <= TOTAL_NUMEROS
+  );
+}
+
+// =========================================
 // API DE RESERVAS
 // =========================================
 
@@ -58,6 +83,8 @@ export default async function handler(
   req: VercelRequest,
   res: VercelResponse
 ) {
+  res.setHeader("Cache-Control", "no-store");
+
   if (req.method !== "POST") {
     return res.status(405).json({
       erro: "Método não permitido."
@@ -77,12 +104,46 @@ export default async function handler(
 
     const { auth, db } = obterFirebaseAdmin();
 
-    const usuario = await auth.verifyIdToken(token);
+    // =========================================
+    // VALIDAR AUTENTICAÇÃO
+    // =========================================
 
-    const corpo =
-      typeof req.body === "string"
-        ? JSON.parse(req.body)
-        : req.body ?? {};
+    const usuario = await auth
+      .verifyIdToken(token)
+      .catch(() => null);
+
+    if (!usuario) {
+      return res.status(401).json({
+        erro: "Sessão inválida ou expirada."
+      });
+    }
+
+    // =========================================
+    // VALIDAR CORPO DA REQUISIÇÃO
+    // =========================================
+
+    let corpo;
+
+    try {
+      corpo =
+        typeof req.body === "string"
+          ? JSON.parse(req.body)
+          : req.body ?? {};
+    } catch {
+      return res.status(400).json({
+        erro: "Formato da solicitação inválido."
+      });
+    }
+
+    if (
+      !corpo ||
+      typeof corpo !== "object" ||
+      Array.isArray(corpo)
+    ) {
+      return res.status(400).json({
+        erro: "Solicitação inválida."
+      });
+    }
 
     const { acao, reservaId } = corpo;
 
@@ -103,14 +164,17 @@ export default async function handler(
 
       if (
         typeof reservaId !== "string" ||
-        reservaId.trim().length === 0
+        reservaId.trim().length === 0 ||
+        reservaId.includes("/")
       ) {
         return res.status(400).json({
           erro: "Identificação da solicitação inválida."
         });
       }
 
-      const reservaRef = db.collection("reservas").doc(reservaId);
+      const reservaRef = db
+        .collection("reservas")
+        .doc(reservaId);
 
       // =========================================
       // EXCLUIR SOMENTE RESERVAS CONFIRMADAS
@@ -140,11 +204,7 @@ export default async function handler(
           const numeros = reserva.numeros as number[];
 
           const referencias = numeros.map((numero) => {
-            if (
-              !Number.isInteger(numero) ||
-              numero < 1 ||
-              numero > 300
-            ) {
+            if (!numeroValido(numero)) {
               throw new Error("NUMERO_INVALIDO");
             }
 
@@ -159,8 +219,9 @@ export default async function handler(
             )
           );
 
-          // Confere se todos continuam vendidos
-          // e vinculados à reserva que será excluída.
+          // Verifica se todos os números continuam
+          // vendidos e vinculados à reserva.
+
           for (const documento of documentos) {
             if (!documento.exists) {
               throw new Error("NUMERO_NAO_ENCONTRADO");
@@ -176,14 +237,16 @@ export default async function handler(
             }
           }
 
-          // Exclui somente o documento da reserva.
+          // Exclui somente a solicitação.
           // Os números permanecem vendidos.
+
           transaction.delete(reservaRef);
         });
 
         return res.status(200).json({
           sucesso: true,
-          mensagem: "Solicitação confirmada excluída com sucesso."
+          mensagem:
+            "Solicitação confirmada excluída com sucesso."
         });
       }
 
@@ -191,122 +254,146 @@ export default async function handler(
       // CONFIRMAR OU NEGAR SOLICITAÇÃO
       // =========================================
 
-      const resultado = await db.runTransaction(async (transaction) => {
-        const reservaDoc = await transaction.get(reservaRef);
+      const resultado = await db.runTransaction(
+        async (transaction) => {
+          const reservaDoc = await transaction.get(reservaRef);
 
-        if (!reservaDoc.exists) {
-          throw new Error("RESERVA_NAO_ENCONTRADA");
-        }
-
-        const reserva = reservaDoc.data()!;
-
-        if (reserva.status !== "pendente") {
-          throw new Error("RESERVA_JA_PROCESSADA");
-        }
-
-        if (
-          !Array.isArray(reserva.numeros) ||
-          reserva.numeros.length === 0
-        ) {
-          throw new Error("RESERVA_SEM_NUMEROS");
-        }
-
-        const numeros = reserva.numeros as number[];
-
-        const referencias = numeros.map((numero) => {
-          if (
-            !Number.isInteger(numero) ||
-            numero < 1 ||
-            numero > 300
-          ) {
-            throw new Error("NUMERO_INVALIDO");
+          if (!reservaDoc.exists) {
+            throw new Error("RESERVA_NAO_ENCONTRADA");
           }
 
-          const id = String(numero).padStart(3, "0");
+          const reserva = reservaDoc.data()!;
 
-          return db.collection("numeros").doc(id);
-        });
-
-        // Todas as leituras acontecem antes das escritas.
-        const documentos = await Promise.all(
-          referencias.map((referencia) =>
-            transaction.get(referencia)
-          )
-        );
-
-        // Verifica se todos os números pertencem à solicitação.
-        for (const documento of documentos) {
-          if (!documento.exists) {
-            throw new Error("NUMERO_NAO_ENCONTRADO");
+          if (reserva.status !== "pendente") {
+            throw new Error("RESERVA_JA_PROCESSADA");
           }
-
-          const dados = documento.data();
 
           if (
-            dados?.status !== "reservado" ||
-            dados?.reservaId !== reservaId
+            !Array.isArray(reserva.numeros) ||
+            reserva.numeros.length === 0
           ) {
-            throw new Error("RESERVA_INCONSISTENTE");
+            throw new Error("RESERVA_SEM_NUMEROS");
           }
-        }
 
-        // CONFIRMAR: números passam para vendidos.
-        if (acao === "confirmar") {
-          referencias.forEach((referencia) => {
-            transaction.update(referencia, {
-              status: "vendido",
+          const numeros = reserva.numeros as number[];
+
+          const referencias = numeros.map((numero) => {
+            if (!numeroValido(numero)) {
+              throw new Error("NUMERO_INVALIDO");
+            }
+
+            const id = String(numero).padStart(3, "0");
+
+            return db.collection("numeros").doc(id);
+          });
+
+          // Todas as leituras acontecem antes
+          // das operações de escrita.
+
+          const documentos = await Promise.all(
+            referencias.map((referencia) =>
+              transaction.get(referencia)
+            )
+          );
+
+          // Verifica se todos os números pertencem
+          // à solicitação que será processada.
+
+          for (const documento of documentos) {
+            if (!documento.exists) {
+              throw new Error("NUMERO_NAO_ENCONTRADO");
+            }
+
+            const dados = documento.data();
+
+            if (
+              dados?.status !== "reservado" ||
+              dados?.reservaId !== reservaId
+            ) {
+              throw new Error("RESERVA_INCONSISTENTE");
+            }
+          }
+
+          // =========================================
+          // CONFIRMAR SOLICITAÇÃO
+          // =========================================
+
+          if (acao === "confirmar") {
+            referencias.forEach((referencia) => {
+              transaction.update(referencia, {
+                status: "vendido",
+                atualizadoEm: FieldValue.serverTimestamp()
+              });
+            });
+
+            transaction.update(reservaRef, {
+              status: "confirmado",
+              confirmadoEm: FieldValue.serverTimestamp(),
               atualizadoEm: FieldValue.serverTimestamp()
             });
-          });
+          }
 
-          transaction.update(reservaRef, {
-            status: "confirmado",
-            confirmadoEm: FieldValue.serverTimestamp(),
-            atualizadoEm: FieldValue.serverTimestamp()
-          });
-        }
+          // =========================================
+          // NEGAR SOLICITAÇÃO
+          // =========================================
 
-        // NEGAR: números voltam a ficar disponíveis.
-        if (acao === "negar") {
-          referencias.forEach((referencia) => {
-            transaction.update(referencia, {
-              status: "disponivel",
-              reservaId: null,
-              participanteId: null,
+          if (acao === "negar") {
+            referencias.forEach((referencia) => {
+              transaction.update(referencia, {
+                status: "disponivel",
+                reservaId: null,
+                participanteId: null,
+                atualizadoEm: FieldValue.serverTimestamp()
+              });
+            });
+
+            transaction.update(reservaRef, {
+              status: "negado",
+              negadoEm: FieldValue.serverTimestamp(),
               atualizadoEm: FieldValue.serverTimestamp()
             });
-          });
+          }
 
-          transaction.update(reservaRef, {
-            status: "negado",
-            negadoEm: FieldValue.serverTimestamp(),
-            atualizadoEm: FieldValue.serverTimestamp()
-          });
+          return {
+            reservaId,
+            status:
+              acao === "confirmar"
+                ? "confirmado"
+                : "negado",
+            quantidade: numeros.length
+          };
         }
-
-        return {
-          reservaId,
-          status: acao === "confirmar" ? "confirmado" : "negado",
-          quantidade: numeros.length
-        };
-      });
+      );
 
       return res.status(200).json({
         sucesso: true,
+
         mensagem:
           acao === "confirmar"
             ? "Solicitação confirmada."
             : "Solicitação negada e números liberados.",
+
         reserva: resultado
       });
     }
 
     // =========================================
-    // REGISTRAR SOLICITAÇÃO - VISITANTE
+    // BLOQUEAR AÇÕES DESCONHECIDAS
     // =========================================
 
-    // Somente visitantes autenticados anonimamente podem solicitar.
-    if (usuario.firebase?.sign_in_provider !== "anonymous") {
+    if (acao !== undefined) {
+      return res.status(400).json({
+        erro: "Ação inválida."
+      });
+    }
+
+    // =========================================
+    // REGISTRAR SOLICITAÇÃO DO VISITANTE
+    // =========================================
+
+    if (
+      usuario.firebase?.sign_in_provider !== "anonymous"
+    ) {
       return res.status(403).json({
         erro: "Esta operação é permitida somente para visitantes."
       });
@@ -314,15 +401,28 @@ export default async function handler(
 
     const { nome, whatsapp, numeros } = corpo;
 
+    // =========================================
+    // VALIDAR NOME
+    // =========================================
+
+    const nomeLimpo =
+      typeof nome === "string"
+        ? nome.trim().replace(/\s+/g, " ")
+        : "";
+
     if (
-      typeof nome !== "string" ||
-      nome.trim().length < 3 ||
-      nome.trim().length > 100
+      nomeLimpo.length < 3 ||
+      nomeLimpo.length > 100 ||
+      nomeLimpo.split(" ").length < 2
     ) {
       return res.status(400).json({
-        erro: "Informe um nome válido."
+        erro: "Informe seu nome completo."
       });
     }
+
+    // =========================================
+    // VALIDAR WHATSAPP
+    // =========================================
 
     const telefoneLimpo =
       typeof whatsapp === "string"
@@ -335,25 +435,28 @@ export default async function handler(
       });
     }
 
+    // =========================================
+    // VALIDAR NÚMEROS SELECIONADOS
+    // =========================================
+
     if (
       !Array.isArray(numeros) ||
       numeros.length < 1 ||
-      numeros.length > 20 ||
+      numeros.length > LIMITE_SELECAO ||
       numeros.some(
-        (numero: unknown) =>
-          typeof numero !== "number" ||
-          !Number.isInteger(numero) ||
-          numero < 1 ||
-          numero > 300
+        (numero: unknown) => !numeroValido(numero)
       ) ||
       new Set(numeros).size !== numeros.length
     ) {
       return res.status(400).json({
-        erro: "Seleção de números inválida."
+        erro:
+          "Selecione de 1 a 20 números válidos, entre 001 e 200."
       });
     }
 
-    const reservaRef = db.collection("reservas").doc();
+    const reservaRef = db
+      .collection("reservas")
+      .doc();
 
     const configuracaoRef = db
       .collection("configuracoes")
@@ -363,90 +466,156 @@ export default async function handler(
       (a: number, b: number) => a - b
     );
 
-    const referenciasNumeros = numerosOrdenados.map((numero: number) =>
-      db.collection("numeros").doc(
-        String(numero).padStart(3, "0")
-      )
+    const referenciasNumeros = numerosOrdenados.map(
+      (numero: number) =>
+        db.collection("numeros").doc(
+          String(numero).padStart(3, "0")
+        )
     );
 
-    const resultado = await db.runTransaction(async (transaction) => {
-      const configuracaoDoc = await transaction.get(configuracaoRef);
+    // =========================================
+    // TRANSAÇÃO DE RESERVA
+    // =========================================
 
-      if (!configuracaoDoc.exists) {
-        throw new Error("CONFIGURACAO_NAO_ENCONTRADA");
-      }
+    const resultado = await db.runTransaction(
+      async (transaction) => {
+        const configuracaoDoc =
+          await transaction.get(configuracaoRef);
 
-      const documentosNumeros = await Promise.all(
-        referenciasNumeros.map((referencia) =>
-          transaction.get(referencia)
-        )
-      );
-
-      const configuracao = configuracaoDoc.data()!;
-
-      const valorNumero = Number(configuracao.valorNumero);
-      const prazoReserva = Number(configuracao.prazoReserva);
-
-      if (
-        !Number.isFinite(valorNumero) ||
-        valorNumero <= 0 ||
-        !Number.isFinite(prazoReserva) ||
-        prazoReserva <= 0
-      ) {
-        throw new Error("CONFIGURACAO_INVALIDA");
-      }
-
-      for (const documento of documentosNumeros) {
-        if (!documento.exists) {
-          throw new Error("NUMERO_NAO_ENCONTRADO");
+        if (!configuracaoDoc.exists) {
+          throw new Error("CONFIGURACAO_NAO_ENCONTRADA");
         }
 
-        if (documento.data()?.status !== "disponivel") {
-          throw new Error("NUMERO_INDISPONIVEL");
+        const configuracao = configuracaoDoc.data()!;
+
+        const valorNumero = Number(
+          configuracao.valorNumero
+        );
+
+        const quantidadeNumeros = Number(
+          configuracao.quantidadeNumeros
+        );
+
+        const prazoReserva = Number(
+          configuracao.prazoReserva
+        );
+
+        // =========================================
+        // VALIDAR CONFIGURAÇÕES DA NOVA CAMPANHA
+        // =========================================
+
+        if (
+          valorNumero !== VALOR_NUMERO ||
+          quantidadeNumeros !== TOTAL_NUMEROS ||
+          !Number.isInteger(prazoReserva) ||
+          prazoReserva <= 0
+        ) {
+          throw new Error("CONFIGURACAO_INVALIDA");
         }
-      }
 
-      const agora = new Date();
+        // =========================================
+        // CONSULTAR NÚMEROS
+        // =========================================
 
-      const expiraEm = new Date(
-        agora.getTime() + prazoReserva * 60 * 1000
-      );
+        const documentosNumeros = await Promise.all(
+          referenciasNumeros.map((referencia) =>
+            transaction.get(referencia)
+          )
+        );
 
-      const valorTotal = numerosOrdenados.length * valorNumero;
+        // =========================================
+        // VERIFICAR DISPONIBILIDADE
+        // =========================================
 
-      transaction.set(reservaRef, {
-        nome: nome.trim(),
-        whatsapp: telefoneLimpo,
-        numeros: numerosOrdenados,
-        quantidade: numerosOrdenados.length,
-        valorTotal,
-        status: "pendente",
-        participanteId: usuario.uid,
-        criadoEm: FieldValue.serverTimestamp(),
-        expiraEm: Timestamp.fromDate(expiraEm),
-        origem: "demonstracao"
-      });
+        for (const documento of documentosNumeros) {
+          if (!documento.exists) {
+            throw new Error("NUMERO_NAO_ENCONTRADO");
+          }
 
-      referenciasNumeros.forEach((referencia) => {
-        transaction.update(referencia, {
-          status: "reservado",
-          reservaId: reservaRef.id,
+          if (documento.data()?.status !== "disponivel") {
+            throw new Error("NUMERO_INDISPONIVEL");
+          }
+        }
+
+        // =========================================
+        // CALCULAR PRAZO E VALOR
+        // =========================================
+
+        const agora = new Date();
+
+        const expiraEm = new Date(
+          agora.getTime() +
+            prazoReserva * 60 * 1000
+        );
+
+        const valorTotal =
+          numerosOrdenados.length * VALOR_NUMERO;
+
+        // =========================================
+        // CRIAR DOCUMENTO DA RESERVA
+        // =========================================
+
+        transaction.set(reservaRef, {
+          nome: nomeLimpo,
+
+          whatsapp: telefoneLimpo,
+
+          numeros: numerosOrdenados,
+
+          quantidade: numerosOrdenados.length,
+
+          valorTotal,
+
+          status: "pendente",
+
           participanteId: usuario.uid,
-          atualizadoEm: FieldValue.serverTimestamp()
-        });
-      });
 
-      return {
-        reservaId: reservaRef.id,
-        quantidade: numerosOrdenados.length,
-        valorTotal,
-        expiraEm: expiraEm.toISOString()
-      };
-    });
+          criadoEm: FieldValue.serverTimestamp(),
+
+          expiraEm: Timestamp.fromDate(expiraEm),
+
+          origem: "site",
+
+          campanha: CAMPANHA
+        });
+
+        // =========================================
+        // MARCAR NÚMEROS COMO RESERVADOS
+        // =========================================
+
+        referenciasNumeros.forEach((referencia) => {
+          transaction.update(referencia, {
+            status: "reservado",
+
+            reservaId: reservaRef.id,
+
+            participanteId: usuario.uid,
+
+            atualizadoEm: FieldValue.serverTimestamp()
+          });
+        });
+
+        return {
+          reservaId: reservaRef.id,
+
+          quantidade: numerosOrdenados.length,
+
+          valorTotal,
+
+          expiraEm: expiraEm.toISOString()
+        };
+      }
+    );
+
+    // =========================================
+    // RESERVA REGISTRADA COM SUCESSO
+    // =========================================
 
     return res.status(201).json({
       sucesso: true,
-      mensagem: "Solicitação demonstrativa registrada.",
+
+      mensagem: "Solicitação registrada com sucesso.",
+
       reserva: resultado
     });
 
@@ -455,6 +624,10 @@ export default async function handler(
 
     const codigoErro =
       erro instanceof Error ? erro.message : "";
+
+    // =========================================
+    // TRATAMENTO DE ERROS
+    // =========================================
 
     if (codigoErro === "NUMERO_INDISPONIVEL") {
       return res.status(409).json({
@@ -476,32 +649,44 @@ export default async function handler(
 
     if (codigoErro === "RESERVA_NAO_CONFIRMADA") {
       return res.status(409).json({
-        erro: "Somente solicitações confirmadas podem ser excluídas."
+        erro:
+          "Somente solicitações confirmadas podem ser excluídas."
+      });
+    }
+
+    if (
+      codigoErro === "CONFIGURACAO_NAO_ENCONTRADA" ||
+      codigoErro === "CONFIGURACAO_INVALIDA"
+    ) {
+      return res.status(503).json({
+        erro:
+          "A campanha ainda não está configurada corretamente. Tente novamente mais tarde."
       });
     }
 
     if (
       codigoErro === "NUMERO_NAO_ENCONTRADO" ||
-      codigoErro === "CONFIGURACAO_NAO_ENCONTRADA" ||
-      codigoErro === "CONFIGURACAO_INVALIDA" ||
       codigoErro === "RESERVA_SEM_NUMEROS" ||
       codigoErro === "NUMERO_INVALIDO" ||
       codigoErro === "RESERVA_INCONSISTENTE"
     ) {
       return res.status(400).json({
-        erro: "Não foi possível validar os dados da solicitação."
+        erro:
+          "Não foi possível validar os dados da solicitação."
       });
     }
 
     if (codigoErro === "CREDENCIAL_NAO_CONFIGURADA") {
       return res.status(500).json({
-        erro: "A credencial do servidor não está configurada."
+        erro:
+          "A credencial do servidor não está configurada."
       });
     }
 
     if (codigoErro === "CREDENCIAL_JSON_INVALIDO") {
       return res.status(500).json({
-        erro: "A credencial do servidor está em formato inválido."
+        erro:
+          "A credencial do servidor está em formato inválido."
       });
     }
 
